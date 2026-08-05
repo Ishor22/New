@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lucky Draw Name Picker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #ec4899;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            
+            --bg-light: #f8fafc;
+            --bg-white: #ffffff;
+            --border-light: #e2e8f0;
+            --text-dark: #1e293b;
+            --text-light: #64748b;
+            
+            --bg-dark: #0f172a;
+            --bg-dark-secondary: #1e293b;
+            --bg-dark-tertiary: #334155;
+            --text-dark-light: #f1f5f9;
+            --text-dark-muted: #cbd5e1;
+            
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 20px 25px rgba(0, 0, 0, 0.15), 0 10px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        html.dark-mode {
+            --bg-light: var(--bg-dark);
+            --bg-white: var(--bg-dark-secondary);
+            --border-light: var(--bg-dark-tertiary);
+            --text-dark: var(--text-dark-light);
+            --text-light: var(--text-dark-muted);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .btn-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: none;
+            background: var(--bg-white);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow);
+        }
+
+        .btn-icon:hover {
+            transform: scale(1.05);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* Main Content Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Card Styling */
+        .card {
+            background: var(--bg-white);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Input Section */
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"],
+        textarea {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid var(--border-light);
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 14px;
+            background: var(--bg-light);
+            color: var(--text-dark);
+            transition: border-color 0.3s ease;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: var(--bg-white);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+            font-family: 'Courier New', monospace;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-secondary {
+            background: var(--bg-light);
+            color: var(--text-dark);
+            border: 2px solid var(--border-light);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-small {
+            padding: 8px 12px;
+            font-size: 12px;
+        }
+
+        /* Participant List */
+        .participants-container {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .participant-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: var(--bg-light);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .participant-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+            margin-right: 12px;
+        }
+
+        .participant-name {
+            flex: 1;
+            font-weight: 500;
+        }
+
+        .participant-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .stat {
+            text-align: center;
+            padding: 20px;
+            background: var(--bg-light);
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 4px;
+        }
+
+        /* Winner Section */
+        .winner-display {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 20px;
+            color: white;
+            margin: 20px 0;
+            animation: popIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes popIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .winner-trophy {
+            font-size: 64px;
+            margin-bottom: 20px;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .winner-text {
+            font-size: 32px;
+            font-weight: 700;
+            margin: 20px 0;
+        }
+
+        .winner-subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        /* Spin Animation */
+        .spin-wheel {
+            display: inline-block;
+            font-size: 48px;
+            animation: spin 2s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Draw Section */
+        .draw-section {
+            grid-column: 1 / -1;
+        }
+
+        .draw-controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .btn-draw {
+            flex: 1;
+            min-width: 150px;
+            padding: 16px 24px;
+            font-size: 16px;
+            background: linear-gradient(135deg, var(--secondary), #f472b6);
+            color: white;
+        }
+
+        /* Checkbox */
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+
+        .checkbox-label {
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        /* Winner History */
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: var(--bg-light);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .history-index {
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 12px;
+        }
+
+        .history-time {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--border-light);
+        }
+
+        .tab-btn {
+            padding: 12px 16px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-light);
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* File Input */
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+        }
+
+        input[type="file"] {
+            position: absolute;
+            left: -9999px;
+        }
+
+        /* Toast Notifications */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 16px 24px;
+            background: var(--bg-dark-secondary);
+            color: white;
+            border-radius: 10px;
+            box-shadow: var(--shadow-lg);
+            animation: slideInUp 0.3s ease;
+            z-index: 1000;
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .toast.success {
+            background: var(--success);
+        }
+
+        .toast.error {
+            background: var(--danger);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-light);
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .container {
+                padding: 15px;
+            }
+
+            header {
+                margin-bottom: 20px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .btn-draw {
+                min-width: 100%;
+            }
+
+            .winner-text {
+                font-size: 24px;
+            }
+
+            .draw-controls {
+                gap: 10px;
+            }
+        }
+
+        /* Search Input */
+        .search-input {
+            margin-bottom: 15px;
+        }
+
+        /* Sort Controls */
+        .sort-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        /* Accessibility */
+        .btn:focus,
+        input:focus,
+        textarea:focus {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">🎉 Lucky Draw</div>
+            <div class="header-controls">
+                <button class="btn-icon" id="darkModeToggle" title="Toggle dark mode">🌙</button>
+            </div>
+        </header>
+
+        <div class="main-grid">
+            <!-- Input Section -->
+            <div class="card">
+                <div class="card-title">📝 Add Participants</div>
+                
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-size: 13px; font-weight: 600; text-transform: uppercase; color: var(--text-light);">Single Entry</label>
+                    <div class="input-group">
+                        <input type="text" id="singleNameInput" placeholder="Enter a name..." />
+                        <button class="btn btn-primary" onclick="addSingleName()">Add</button>
+                    </div>
+                </div>
+
+                <hr style="margin: 20px 0; border: none; border-top: 1px solid var(--border-light);">
+
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-size: 13px; font-weight: 600; text-transform: uppercase; color: var(--text-light);">Bulk Import</label>
+                    <textarea id="bulkNameInput" placeholder="Paste multiple names (one per line)..."></textarea>
+                    <button class="btn btn-primary" style="width: 100%; margin-top: 10px;" onclick="bulkImportNames()">Import Names</button>
+                </div>
+
+                <div style="margin-top: 15px;">
+                    <label style="display: block; margin-bottom: 8px; font-size: 13px; font-weight: 600; text-transform: uppercase; color: var(--text-light);">Import CSV</label>
+                    <div class="file-input-wrapper">
+                        <button class="btn btn-secondary" style="width: 100%;">Choose CSV File</button>
+                        <input type="file" id="csvFile" accept=".csv" onchange="importCSV()" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- Participants List Section -->
+            <div class="card">
+                <div class="card-title">👥 Participants</div>
+                
+                <div class="stat">
+                    <div class="stat-value" id="participantCount">0</div>
+                    <div class="stat-label">Total Participants</div>
+                </div>
+
+                <div class="search-input">
+                    <input type="text" id="searchInput" placeholder="Search participants..." style="width: 100%;" />
+                </div>
+
+                <div class="sort-controls">
+                    <button class="btn btn-secondary btn-small" onclick="sortAlphabetically()">↑ A-Z</button>
+                    <button class="btn btn-secondary btn-small" onclick="sortReverse()">↓ Z-A</button>
+                    <button class="btn btn-secondary btn-small" onclick="shuffleParticipants()">🔀 Shuffle</button>
+                </div>
+
+                <div class="participants-container" id="participantsList">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <p>No participants yet. Add some to get started!</p>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 10px; margin-top: 15px;">
+                    <button class="btn btn-danger btn-small" style="flex: 1;" onclick="showUndoPrompt()">↶ Undo</button>
+                    <button class="btn btn-danger btn-small" style="flex: 1;" onclick="resetAll()">Reset All</button>
+                    <button class="btn btn-secondary btn-small" style="flex: 1;" onclick="exportCSV()">Export CSV</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Draw Section -->
+        <div class="card draw-section">
+            <div class="card-title">🎯 Lucky Draw</div>
+
+            <div id="winnerDisplay" class="winner-display">
+                <div class="winner-trophy">🏆</div>
+                <div style="font-size: 14px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.9;">The Winner</div>
+                <div class="winner-text" id="winnerName">John Doe</div>
+                <div class="winner-subtitle">Congratulations! 🎊</div>
+            </div>
+
+            <div class="draw-controls">
+                <button class="btn btn-draw btn-primary" onclick="startDraw()" id="drawBtn">🎉 Pick Winner</button>
+                <button class="btn btn-secondary btn-small" id="drawAgainBtn" style="display: none;" onclick="resetDraw()">Draw Again</button>
+            </div>
+
+            <div class="checkbox-group">
+                <input type="checkbox" id="removeWinnerCheckbox" />
+                <label for="removeWinnerCheckbox" class="checkbox-label">Remove winner after draw</label>
+            </div>
+
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 15px;">
+                <button class="btn btn-secondary btn-small" onclick="exportWinnerHistory()">Export Winners CSV</button>
+                <button class="btn btn-secondary btn-small" onclick="toggleHistory()">View Winners</button>
+            </div>
+        </div>
+
+        <!-- Winner History Section -->
+        <div class="card" style="display: none;" id="historyCard">
+            <div class="card-title">🏅 Winner History</div>
+            <div id="historyContainer">
+                <div class="empty-state">
+                    <div class="empty-state-icon">🏜️</div>
+                    <p>No winners yet. Start drawing!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State Management
+        const state = {
+            participants: [],
+            winners: [],
+            previousParticipants: [],
+            isDarkMode: localStorage.getItem('darkMode') === 'true'
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadFromLocalStorage();
+            applyDarkMode();
+            renderParticipants();
+            renderHistory();
+            setupEventListeners();
+        });
+
+        // Dark Mode
+        function applyDarkMode() {
+            if (state.isDarkMode) {
+                document.documentElement.classList.add('dark-mode');
+                document.getElementById('darkModeToggle').textContent = '☀️';
+            }
+        }
+
+        document.getElementById('darkModeToggle').addEventListener('click', () => {
+            state.isDarkMode = !state.isDarkMode;
+            document.documentElement.classList.toggle('dark-mode');
+            document.getElementById('darkModeToggle').textContent = state.isDarkMode ? '☀️' : '🌙';
+            localStorage.setItem('darkMode', state.isDarkMode);
+        });
+
+        // Add Single Name
+        function addSingleName() {
+            const input = document.getElementById('singleNameInput');
+            const name = input.value.trim();
+
+            if (!name) {
+                showToast('Please enter a name', 'error');
+                return;
+            }
+
+            if (state.participants.includes(name)) {
+                showToast('This name already exists!', 'error');
+                return;
+            }
+
+            state.previousParticipants = [...state.participants];
+            state.participants.push(name);
+            input.value = '';
+            renderParticipants();
+            saveToLocalStorage();
+            showToast(`${name} added!`, 'success');
+        }
+
+        // Bulk Import
+        function bulkImportNames() {
+            const input = document.getElementById('bulkNameInput');
+            const names = input.value.trim().split('\n').map(n => n.trim()).filter(n => n);
+
+            if (names.length === 0) {
+                showToast('Please paste some names', 'error');
+                return;
+            }
+
+            const duplicates = names.filter(n => state.participants.includes(n));
+            if (duplicates.length > 0) {
+                showToast(`Skipped ${duplicates.length} duplicate(s)`, 'error');
+            }
+
+            state.previousParticipants = [...state.participants];
+            const newNames = names.filter(n => !state.participants.includes(n));
+            state.participants.push(...newNames);
+            input.value = '';
+            renderParticipants();
+            saveToLocalStorage();
+            showToast(`Added ${newNames.length} participant(s)`, 'success');
+        }
+
+        // CSV Import
+        function importCSV() {
+            const file = document.getElementById('csvFile').files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const csv = e.target.result;
+                const names = csv.split('\n').map(line => line.trim()).filter(line => line && line !== 'Name');
+
+                state.previousParticipants = [...state.participants];
+                const newNames = names.filter(n => !state.participants.includes(n));
+                state.participants.push(...newNames);
+                renderParticipants();
+                saveToLocalStorage();
+                document.getElementById('csvFile').value = '';
+                showToast(`Imported ${newNames.length} participant(s)`, 'success');
+            };
+            reader.readAsText(file);
+        }
+
+        // Render Participants
+        function renderParticipants() {
+            const container = document.getElementById('participantsList');
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = state.participants.filter(p => p.toLowerCase().includes(searchTerm));
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <p>${state.participants.length === 0 ? 'No participants yet. Add some to get started!' : 'No matches found.'}</p>
+                    </div>
+                `;
+                document.getElementById('participantCount').textContent = state.participants.length;
+                return;
+            }
+
+            container.innerHTML = filtered.map((name, index) => `
+                <div class="participant-item">
+                    <div style="display: flex; align-items: center; flex: 1;">
+                        <span class="participant-number">${index + 1}</span>
+                        <span class="participant-name">${escapeHtml(name)}</span>
+                    </div>
+                    <div class="participant-actions">
+                        <button class="btn btn-secondary btn-small" onclick="editParticipant(${state.participants.indexOf(name)})">Edit</button>
+                        <button class="btn btn-danger btn-small" onclick="deleteParticipant(${state.participants.indexOf(name)})">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('participantCount').textContent = state.participants.length;
+        }
+
+        // Delete Participant
+        function deleteParticipant(index) {
+            state.previousParticipants = [...state.participants];
+            const name = state.participants[index];
+            state.participants.splice(index, 1);
+            renderParticipants();
+            saveToLocalStorage();
+            showToast(`${name} removed`, 'success');
+        }
+
+        // Edit Participant
+        function editParticipant(index) {
+            const name = state.participants[index];
+            const newName = prompt('Edit name:', name);
+            if (newName && newName.trim()) {
+                if (state.participants.includes(newName.trim()) && newName.trim() !== name) {
+                    showToast('This name already exists!', 'error');
+                    return;
+                }
+                state.previousParticipants = [...state.participants];
+                state.participants[index] = newName.trim();
+                renderParticipants();
+                saveToLocalStorage();
+                showToast('Updated!', 'success');
+            }
+        }
+
+        // Undo
+        function showUndoPrompt() {
+            if (state.previousParticipants.length === 0) {
+                showToast('Nothing to undo', 'error');
+                return;
+            }
+            if (confirm('Restore previous state?')) {
+                state.participants = [...state.previousParticipants];
+                state.previousParticipants = [];
+                renderParticipants();
+                saveToLocalStorage();
+                showToast('Restored!', 'success');
+            }
+        }
+
+        // Sort Functions
+        function sortAlphabetically() {
+            state.previousParticipants = [...state.participants];
+            state.participants.sort();
+            renderParticipants();
+            saveToLocalStorage();
+        }
+
+        function sortReverse() {
+            state.previousParticipants = [...state.participants];
+            state.participants.sort().reverse();
+            renderParticipants();
+            saveToLocalStorage();
+        }
+
+        function shuffleParticipants() {
+            state.previousParticipants = [...state.participants];
+            for (let i = state.participants.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [state.participants[i], state.participants[j]] = [state.participants[j], state.participants[i]];
+            }
+            renderParticipants();
+            saveToLocalStorage();
+            showToast('Shuffled!', 'success');
+        }
+
+        // Draw Winner
+        function startDraw() {
+            if (state.participants.length === 0) {
+                showToast('Add participants first!', 'error');
+                return;
+            }
+
+            document.getElementById('drawBtn').disabled = true;
+            playDrumRoll();
+
+            const wheel = document.createElement('div');
+            wheel.className = 'spin-wheel';
+            wheel.textContent = '🎡';
+
+            let iterations = 0;
+            const maxIterations = 30;
+
+            const spinInterval = setInterval(() => {
+                const randomIndex = Math.floor(Math.random() * state.participants.length);
+                wheel.textContent = state.participants[randomIndex];
+                iterations++;
+
+                if (iterations >= maxIterations) {
+                    clearInterval(spinInterval);
+                    const winner = state.participants[randomIndex];
+                    revealWinner(winner);
+                    document.getElementById('drawBtn').disabled = false;
+                }
+            }, 50);
+        }
+
+        function revealWinner(name) {
+            document.getElementById('winnerName').textContent = name;
+            document.getElementById('winnerDisplay').style.display = 'block';
+            document.getElementById('drawAgainBtn').style.display = 'inline-block';
+            document.getElementById('drawBtn').style.display = 'none';
+
+            state.winners.push({
+                name: name,
+                time: new Date().toLocaleString()
+            });
+
+            if (document.getElementById('removeWinnerCheckbox').checked) {
+                setTimeout(() => {
+                    const index = state.participants.indexOf(name);
+                    if (index > -1) {
+                        state.participants.splice(index, 1);
+                        renderParticipants();
+                    }
+                }, 1500);
+            }
+
+            createConfetti();
+            renderHistory();
+            saveToLocalStorage();
+        }
+
+        function resetDraw() {
+            document.getElementById('winnerDisplay').style.display = 'none';
+            document.getElementById('drawBtn').style.display = 'inline-block';
+            document.getElementById('drawAgainBtn').style.display = 'none';
+        }
+
+        // Confetti
+        function createConfetti() {
+            const count = 50;
+            const colors = ['#6366f1', '#ec4899', '#10b981', '#f59e0b', '#ef4444'];
+
+            for (let i = 0; i < count; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * window.innerWidth + 'px';
+                confetti.style.top = '-10px';
+                confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                document.body.appendChild(confetti);
+
+                const duration = 2 + Math.random();
+                const xMove = (Math.random() - 0.5) * 300;
+
+                confetti.animate([
+                    { transform: 'translateY(0) translateX(0) rotate(0deg)', opacity: 1 },
+                    { transform: `translateY(${window.innerHeight + 10}px) translateX(${xMove}px) rotate(720deg)`, opacity: 0 }
+                ], {
+                    duration: duration * 1000,
+                    easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)'
+                });
+
+                setTimeout(() => confetti.remove(), duration * 1000);
+            }
+        }
+
+        // Sound Effects
+        function playDrumRoll() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const now = audioContext.currentTime;
+            const duration = 0.5;
+
+            for (let i = 0; i < 8; i++) {
+                const osc = audioContext.createOscillator();
+                const gain = audioContext.createGain();
+
+                osc.connect(gain);
+                gain.connect(audioContext.destination);
+
+                osc.frequency.value = 150 + Math.random() * 50;
+                gain.gain.setValueAtTime(0.3, now + i * duration);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + (i + 1) * duration);
+
+                osc.start(now + i * duration);
+                osc.stop(now + (i + 1) * duration);
+            }
+        }
+
+        // History
+        function renderHistory() {
+            const container = document.getElementById('historyContainer');
+
+            if (state.winners.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🏜️</div>
+                        <p>No winners yet. Start drawing!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = state.winners.map((winner, index) => `
+                <div class="history-item">
+                    <div>
+                        <div class="history-index">Draw #${index + 1}</div>
+                        <div style="font-weight: 600; margin-top: 4px;">${escapeHtml(winner.name)}</div>
+                    </div>
+                    <div class="history-time">${winner.time}</div>
+                </div>
+            `).join('');
+        }
+
+        function toggleHistory() {
+            const card = document.getElementById('historyCard');
+            card.style.display = card.style.display === 'none' ? 'block' : 'none';
+        }
+
+        // Export CSV
+        function exportCSV() {
+            if (state.participants.length === 0) {
+                showToast('No participants to export', 'error');
+                return;
+            }
+
+            const csv = 'Name\n' + state.participants.join('\n');
+            downloadCSV(csv, 'participants.csv');
+            showToast('Exported!', 'success');
+        }
+
+        function exportWinnerHistory() {
+            if (state.winners.length === 0) {
+                showToast('No winners to export', 'error');
+                return;
+            }
+
+            const csv = 'Draw#,Name,Time\n' + state.winners.map((w, i) => `${i + 1},"${w.name}","${w.time}"`).join('\n');
+            downloadCSV(csv, 'winners.csv');
+            showToast('Exported!', 'success');
+        }
+
+        function downloadCSV(csv, filename) {
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+
+        // Reset All
+        function resetAll() {
+            if (confirm('Are you sure? This will delete all participants and winners.')) {
+                state.participants = [];
+                state.winners = [];
+                renderParticipants();
+                renderHistory();
+                saveToLocalStorage();
+                showToast('Reset!', 'success');
+            }
+        }
+
+        // Search
+        document.getElementById('searchInput').addEventListener('input', () => {
+            renderParticipants();
+        });
+
+        // Local Storage
+        function saveToLocalStorage() {
+            localStorage.setItem('luckyDrawState', JSON.stringify({
+                participants: state.participants,
+                winners: state.winners
+            }));
+        }
+
+        function loadFromLocalStorage() {
+            const saved = localStorage.getItem('luckyDrawState');
+            if (saved) {
+                const data = JSON.parse(saved);
+                state.participants = data.participants || [];
+                state.winners = data.winners || [];
+            }
+        }
+
+        // Toast Notification
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // Keyboard Shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey || e.metaKey) {
+                if (e.key === 'Enter') {
+                    if (document.getElementById('singleNameInput') === document.activeElement) {
+                        addSingleName();
+                    }
+                }
+            }
+        });
+
+        // Utility
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+
+        function setupEventListeners() {
+            // File input custom button
+            document.querySelector('.file-input-wrapper').addEventListener('click', () => {
+                document.getElementById('csvFile').click();
+            });
+        }
+    </script>
+</body>
+</html>
